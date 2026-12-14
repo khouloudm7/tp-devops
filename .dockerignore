@@ -1,9 +1,23 @@
+# Fichiers à NE PAS envoyer au moteur Docker lors du build :
+# image plus petite, build plus rapide, aucun secret embarqué.
+
+# Historique Git et workflows CI : inutiles dans l'image
 .git
 .github
+
+# Environnement virtuel local : l'image installe ses propres paquets
 .venv
+
+# Fichiers générés par Python et par pytest
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Bases SQLite locales (la vraie base est PostgreSQL via Compose)
 *.db
+
+# Manifests Kubernetes : servent au TP3, pas à l'exécution de l'API
 k8s/
+
+# Variables d'environnement et secrets : ne jamais les mettre dans une image
 .env
