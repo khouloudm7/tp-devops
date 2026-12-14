@@ -1,14 +1,48 @@
+# Pipeline CI/CD du TP 1
 name: CI
 
-on: [push, pull_request]
+on:                          # QUAND le pipeline se déclenche
+  push:
+    branches: [main]         # à chaque push sur main
+  pull_request:
+    branches: [main]         # à chaque Pull Request visant main
+  workflow_dispatch:         # bouton « Run workflow » (lancement manuel)
 
 jobs:
+  # ---------- job 1 : intégration continue ----------
   test:
+    name: Lint et tests
+    runs-on: ubuntu-latest   # machine neuve fournie par GitHub
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'   # entre guillemets, sinon 3.10 serait lu 3.1
+          cache: pip               # réutilise les paquets d'une exécution à l'autre
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Analyse statique (flake8)
+        run: python -m flake8 app/ tests/ --max-line-length=120
+
+      - name: Tests unitaires et d'intégration
+        run: python -m pytest tests/ -v --cov=app --cov-report=term-missing
+
+  # ---------- job 2 : déploiement continu ----------
+  deploy:
+    name: Déploiement staging
+    needs: test                              # ne démarre QUE si « test » a réussi
+    if: github.ref == 'refs/heads/main'      # seulement sur main
     runs-on: ubuntu-latest
+    environment: staging                     # tracé dans Settings › Environments
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install -r requirements.txt
-      - run: python -m pytest tests/ -v
+      - name: Simuler un déploiement
+        run: |
+          echo "Déploiement de la version ${{ github.sha }} vers staging..."
+          echo "Auteur du commit : ${{ github.actor }}"
+          echo "Déploiement terminé."
