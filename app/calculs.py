@@ -1,4 +1,4 @@
-TAUX_TVA = 0.19
+TAUX_TVA = 0.18  # ERREUR VOLONTAIRE : le bon taux est 0.19
 
 def calculer_tva(montant_ht: float, taux: float = TAUX_TVA) -> float:
     if montant_ht < 0:
